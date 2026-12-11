@@ -1,0 +1,33 @@
+name: choppers
+
+# Fetch LAPD aircraft in the air and push them to the TRMNL choppers plugin.
+# Four pushes an hour, inside the webhook's 12-an-hour limit on the free plan.
+# GitHub often starts scheduled runs several minutes late, and pauses the
+# schedule after 60 days without a commit to the repo.
+
+on:
+  schedule:
+    - cron: "4,19,34,49 * * * *"  # off the hour, when GitHub's queue is shorter
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: choppers
+  cancel-in-progress: true
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      # If the fetch fails, the job stops here and the last good screen stays up.
+      - name: Fetch aircraft
+        run: uv run plugins/choppers/fetch.py
+      - name: Push to TRMNL
+        env:
+          TRMNL_PLUGIN_UUID_CHOPPERS: ${{ secrets.TRMNL_PLUGIN_UUID_CHOPPERS }}
+        run: uv run scripts/trmnl.py push plugins/choppers/payload.json --stamp --plugin choppers
