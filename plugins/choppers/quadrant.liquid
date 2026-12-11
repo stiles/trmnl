@@ -1,0 +1,29 @@
+<!--
+  Quadrant view, 400×240. Paste into the private plugin's Markup editor, Quadrant tab.
+  Room for three aircraft; the rest roll into a "+N more" line.
+-->
+<div class="layout layout--col layout--top gap--small">
+  <span class="title">{{ headline }}</span>
+
+  {% if count > 0 %}
+  <table class="table table--small">
+    <tbody>
+      {% for a in aircraft limit: 3 %}
+      <tr>
+        <td><span class="label" data-clamp="1">{{ a.place }}</span></td>
+        <td><span class="label label--small">{{ a.distance }}</span></td>
+        <td><span class="label label--small">{{ a.alt }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if count > 3 %}<span class="label label--small">+{{ count | minus: 3 }} more</span>{% endif %}
+  {% else %}
+  <span class="label label--small">Nothing airborne at last check</span>
+  {% endif %}
+</div>
+
+<div class="title_bar">
+  <span class="title">LAPD in the air</span>
+  {% if updated %}<span class="instance">{{ updated }}</span>{% endif %}
+</div>

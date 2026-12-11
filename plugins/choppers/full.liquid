@@ -1,0 +1,39 @@
+<!--
+  Full view, 800×480. Paste into the private plugin's Markup editor, Full tab.
+  Variables come from plugins/choppers/fetch.py by way of `scripts/trmnl.py push --stamp`.
+-->
+<div class="layout layout--col layout--top gap--medium">
+  <div class="flex flex--col gap--xsmall">
+    <span class="value value--xlarge">{{ headline }}</span>
+    {% if count == 0 %}<span class="label">Nothing airborne over Los Angeles at last check</span>{% endif %}
+  </div>
+
+  {% if count > 0 %}
+  <table class="table" data-table-limit="true">
+    <thead>
+      <tr>
+        <th><span class="title title--small">Over</span></th>
+        <th><span class="title title--small">From 90066</span></th>
+        <th><span class="title title--small">Altitude</span></th>
+        <th><span class="title title--small">Tail</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in aircraft %}
+      <tr>
+        <td><span class="title" data-clamp="1">{{ a.place }}</span></td>
+        <td><span class="label">{{ a.distance }}</span></td>
+        <td><span class="label">{{ a.alt }}</span></td>
+        <td><span class="label">{{ a.tail }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if more %}<span class="label label--small">{{ more }}</span>{% endif %}
+  {% endif %}
+</div>
+
+<div class="title_bar">
+  <span class="title">LAPD in the air</span>
+  <span class="instance">{% if updated %}{{ updated }} · {% endif %}Data: {{ credit }}</span>
+</div>
