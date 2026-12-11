@@ -1,0 +1,8 @@
+{
+  "title": "Hello, TRMNL",
+  "metrics": [
+    { "label": "Sample metric A", "value": "12.3%", "note": "Placeholder data" },
+    { "label": "Sample metric B", "value": "4,560", "note": "Placeholder data" },
+    { "label": "Sample metric C", "value": "78 ppm", "note": "Placeholder data" }
+  ]
+}
