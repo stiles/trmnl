@@ -10,9 +10,12 @@ Usage:
     uv run scripts/trmnl.py push payload.json       # send merge_variables to the webhook plugin
     uv run scripts/trmnl.py push payload.json --stamp
     uv run scripts/trmnl.py peek                    # show what the webhook plugin has stored
+    uv run scripts/trmnl.py push plugins/choppers/payload.json --plugin choppers
+    uv run scripts/trmnl.py peek --plugin choppers
 
 Reads TRMNL_API_KEY and TRMNL_PLUGIN_UUID from .env in the project root.
-Never prints either value.
+With --plugin NAME, reads TRMNL_PLUGIN_UUID_NAME instead (--plugin choppers
+reads TRMNL_PLUGIN_UUID_CHOPPERS). Never prints any of these values.
 """
 
 from __future__ import annotations
@@ -20,6 +23,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -56,8 +60,17 @@ def account_get(path: str) -> dict:
     return r.json()
 
 
-def webhook_url() -> str:
-    return f"{BASE_URL}/api/custom_plugins/{env('TRMNL_PLUGIN_UUID')}"
+def webhook_url(plugin: str | None = None) -> str:
+    """The default plugin's webhook, or the one named by --plugin."""
+    name = "TRMNL_PLUGIN_UUID"
+    if plugin:
+        suffix = re.sub(r"[^A-Za-z0-9]+", "_", plugin).strip("_").upper()
+        if not suffix:
+            sys.exit(f"--plugin {plugin!r} has no letters or numbers to build a variable name from.")
+        name = f"{name}_{suffix}"
+    # Accept either the bare UUID or the whole Webhook URL pasted from the plugin page.
+    uuid = env(name).rstrip("/").rsplit("/", 1)[-1]
+    return f"{BASE_URL}/api/custom_plugins/{uuid}"
 
 
 def ap_timestamp(dt: datetime) -> str:
@@ -103,7 +116,7 @@ def cmd_push(args: argparse.Namespace) -> None:
         print(json.dumps(body, indent=2))
         return
 
-    r = httpx.post(webhook_url(), headers=HEADERS, json=body, timeout=20)
+    r = httpx.post(webhook_url(args.plugin), headers=HEADERS, json=body, timeout=20)
     if r.status_code == 429:
         sys.exit("429: rate limited (12 requests/hour free, 30/hour TRMNL+).")
     if r.status_code >= 400:
@@ -111,8 +124,8 @@ def cmd_push(args: argparse.Namespace) -> None:
     print(f"{r.status_code} OK. The device shows it on its next refresh.")
 
 
-def cmd_peek(_: argparse.Namespace) -> None:
-    r = httpx.get(webhook_url(), headers=HEADERS, timeout=20)
+def cmd_peek(args: argparse.Namespace) -> None:
+    r = httpx.get(webhook_url(args.plugin), headers=HEADERS, timeout=20)
     r.raise_for_status()
     print(json.dumps(r.json(), indent=2))
 
@@ -129,7 +142,11 @@ def main() -> None:
     push.add_argument("--stream-limit", type=int)
     push.add_argument("--dry-run", action="store_true", help="print the body and don't send it")
     push.set_defaults(func=cmd_push)
-    sub.add_parser("peek", help="GET the webhook plugin's stored merge_variables").set_defaults(func=cmd_peek)
+    peek = sub.add_parser("peek", help="GET the webhook plugin's stored merge_variables")
+    peek.set_defaults(func=cmd_peek)
+    for command in (push, peek):
+        command.add_argument("--plugin", metavar="NAME",
+                             help="use TRMNL_PLUGIN_UUID_<NAME> instead of TRMNL_PLUGIN_UUID")
     args = p.parse_args()
     args.func(args)
 

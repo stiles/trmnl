@@ -29,7 +29,8 @@ Create `.env` in this folder (it's gitignored):
 
 ```sh
 TRMNL_API_KEY=trmnl_...
-TRMNL_PLUGIN_UUID=...
+TRMNL_PLUGIN_UUID=...             # the default plugin (hello)
+TRMNL_PLUGIN_UUID_CHOPPERS=...    # one per extra plugin, chosen with --plugin choppers
 # TRMNL_PAYLOAD_LIMIT=10240   # only with TRMNL+
 ```
 
