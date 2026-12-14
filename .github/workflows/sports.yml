@@ -1,0 +1,31 @@
+name: sports
+
+# Fetch the Dodgers' and Tottenham's last result and next game and push them
+# to the TRMNL sports plugin. Once an hour is plenty; scores don't update live.
+
+on:
+  schedule:
+    - cron: "11 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sports
+  cancel-in-progress: true
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      # If either source fails, the job stops here and the last good screen stays up.
+      - name: Fetch results and fixtures
+        run: uv run plugins/sports/fetch.py
+      - name: Push to TRMNL
+        env:
+          TRMNL_PLUGIN_UUID_SPORTS: ${{ secrets.TRMNL_PLUGIN_UUID_SPORTS }}
+        run: uv run scripts/trmnl.py push plugins/sports/payload.json --stamp --plugin sports

@@ -1,0 +1,25 @@
+<!--
+  Quadrant view, 400×240. Paste into the private plugin's Markup editor, Quadrant tab.
+  Two lines per team: the last result, then the next game.
+-->
+<div class="layout layout--col layout--top gap--medium">
+  {% for team in teams %}
+  <div class="flex flex--col gap--xsmall">
+    {% if team.last %}
+    <span class="title title--small" data-clamp="1">{{ team.last.result }} · {{ team.last.score }}</span>
+    {% else %}
+    <span class="title title--small">{{ team.name }}: no recent result</span>
+    {% endif %}
+    {% if team.next %}
+    <span class="label label--small" data-clamp="1">Next: {{ team.next.match }}, {{ team.next.when }}</span>
+    {% else %}
+    <span class="label label--small">Next: nothing scheduled</span>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+
+<div class="title_bar">
+  <span class="title">Sports</span>
+  {% if updated %}<span class="instance">{{ updated }}</span>{% endif %}
+</div>

@@ -10,12 +10,12 @@ Usage:
     uv run scripts/trmnl.py push payload.json       # send merge_variables to the webhook plugin
     uv run scripts/trmnl.py push payload.json --stamp
     uv run scripts/trmnl.py peek                    # show what the webhook plugin has stored
-    uv run scripts/trmnl.py push plugins/choppers/payload.json --plugin choppers
-    uv run scripts/trmnl.py peek --plugin choppers
+    uv run scripts/trmnl.py push plugins/sports/payload.json --plugin sports
+    uv run scripts/trmnl.py peek --plugin sports
 
 Reads TRMNL_API_KEY and TRMNL_PLUGIN_UUID from .env in the project root.
-With --plugin NAME, reads TRMNL_PLUGIN_UUID_NAME instead (--plugin choppers
-reads TRMNL_PLUGIN_UUID_CHOPPERS). Never prints any of these values.
+With --plugin NAME, reads TRMNL_PLUGIN_UUID_NAME instead (--plugin sports
+reads TRMNL_PLUGIN_UUID_SPORTS). Never prints any of these values.
 """
 
 from __future__ import annotations

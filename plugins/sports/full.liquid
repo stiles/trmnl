@@ -1,0 +1,44 @@
+<!--
+  Full view, 800×480. Paste into the private plugin's Markup editor, Full tab.
+  Variables come from plugins/sports/fetch.py by way of `scripts/trmnl.py push --stamp`.
+-->
+<div class="layout layout--col layout--top">
+  <div class="columns">
+    {% for team in teams %}
+    <div class="column gap--medium">
+      <span class="value value--large">{{ team.name }}</span>
+
+      <div class="item">
+        <div class="meta"></div>
+        <div class="content">
+          <span class="label label--small">Last{% if team.last %} · {{ team.last.when }}{% endif %}</span>
+          {% if team.last %}
+          <span class="title">{{ team.last.result }} · {{ team.last.score }}</span>
+          {% if team.last.note != "" %}<span class="description">{{ team.last.note }}</span>{% endif %}
+          {% else %}
+          <span class="title">No recent result</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="meta"></div>
+        <div class="content">
+          <span class="label label--small">Next{% if team.next %} · {{ team.next.when }}{% endif %}</span>
+          {% if team.next %}
+          <span class="title">{{ team.next.match }}</span>
+          {% if team.next.note != "" %}<span class="description">{{ team.next.note }}</span>{% endif %}
+          {% else %}
+          <span class="title">Nothing scheduled</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="title_bar">
+  <span class="title">Sports</span>
+  <span class="instance">{% if updated %}{{ updated }} · {% endif %}Data: MLB, ESPN</span>
+</div>
